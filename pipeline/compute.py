@@ -195,6 +195,11 @@ def build_snapshot(u: Universe, cache_dir: Path = CACHE_DIR, as_of: date | None 
             "prev_week_close": _clean(_at(b_weekly.shift(1), wk), "close"),
             "week_change_pts": _clean(_at(ind.week_change_points(bc), wk), "week_change_pts"),
             "week_change_pct": _clean(_at(ind.week_change_pct(bc), wk), "week_change_pct"),
+            # previous week's final close, then each session this week (for the sparkline)
+            "week_closes": [
+                {"date": d.strftime("%Y-%m-%d"), "close": _clean(v, "close")}
+                for d, v in bc.loc[prev_week_end[-1] if len(prev_week_end) else sessions[0]:as_of_ts].items()
+            ],
         },
         "breadth": br,
         "sectors": sector_performance(rows),

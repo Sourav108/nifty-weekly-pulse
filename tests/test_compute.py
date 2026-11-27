@@ -117,6 +117,8 @@ def test_week_metadata_with_holiday(tmp_path):
     w = C.build_snapshot(u, tmp_path, now=NOW)["week"]
     assert w == {"id": "2026-W48", "iso_year": 2026, "number": 48, "start": "2026-11-23",
                  "end": "2026-11-27", "sessions": 4, "prev_week_end": "2026-11-20"}
+    closes = C.build_snapshot(u, tmp_path, now=NOW)["benchmark"]["week_closes"]
+    assert [c["date"] for c in closes] == ["2026-11-20", "2026-11-23", "2026-11-25", "2026-11-26", "2026-11-27"]
 
 
 def test_holiday_friday_week_ends_thursday(tmp_path):

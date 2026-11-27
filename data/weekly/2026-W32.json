@@ -11,14 +11,40 @@
     "prev_week_end": "2026-07-31"
   },
   "as_of": "2026-08-07",
-  "generated_at": "2026-11-27T21:48:56+05:30",
+  "generated_at": "2026-11-27T21:56:12+05:30",
   "benchmark": {
     "symbol": "NIFTY50",
     "name": "Nifty 50",
     "close": 24570.65,
     "prev_week_close": 24383.6,
     "week_change_pts": 187.05,
-    "week_change_pct": 0.77
+    "week_change_pct": 0.77,
+    "week_closes": [
+      {
+        "date": "2026-07-31",
+        "close": 24383.6
+      },
+      {
+        "date": "2026-08-03",
+        "close": 24774.3
+      },
+      {
+        "date": "2026-08-04",
+        "close": 24614.9
+      },
+      {
+        "date": "2026-08-05",
+        "close": 24624.65
+      },
+      {
+        "date": "2026-08-06",
+        "close": 24636.0
+      },
+      {
+        "date": "2026-08-07",
+        "close": 24570.65
+      }
+    ]
   },
   "breadth": {
     "advances": 27,

@@ -6,6 +6,15 @@
     "name": "Nifty 50",
     "source_ticker": "^NSEI"
   },
+  "sector_labels": {
+    "Automobile and Auto Components": "Auto",
+    "Fast Moving Consumer Goods": "FMCG",
+    "Information Technology": "IT",
+    "Oil Gas & Consumable Fuels": "Oil & Gas",
+    "Telecommunication": "Telecom",
+    "Financial Services": "Financials",
+    "Construction Materials": "Cement & Materials"
+  },
   "constituents": [
     {
       "symbol": "ADANIENT",
