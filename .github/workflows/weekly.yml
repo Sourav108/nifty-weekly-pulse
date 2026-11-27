@@ -1,0 +1,70 @@
+name: Weekly snapshot
+
+on:
+  schedule:
+    - cron: "30 1 * * 6"   # 01:30 UTC Saturday = 07:00 IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-snapshot
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash   # GitHub runs bash with -eo pipefail: any non-zero exit fails the job
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Unit tests
+        run: pytest -q
+
+      - name: Fetch (delta) into data/cache
+        run: python -m pipeline.fetch
+
+      - name: Compute weekly snapshot
+        run: python -m pipeline.compute
+
+      - name: Render static site
+        run: python -m pipeline.render
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Weekly snapshot"
+            if [ -f data/latest.json ]; then
+              jq -r '"Week **\(.week.id)** (\(.week.start) to \(.week.end), \(.week.sessions) sessions)  \n\(.benchmark.name) \(.benchmark.close) (\(.benchmark.week_change_pct)%), \(.breadth.advances) advances / \(.breadth.declines) declines"' data/latest.json
+            fi
+            if [ -f data/cache/fetch_report.json ]; then
+              echo; echo "Fetch: \`$(jq -c .counts data/cache/fetch_report.json)\`"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit snapshot, cache and site
+        run: |
+          git add data site
+          if git diff --cached --quiet; then
+            echo "Nothing changed; skipping commit."
+            echo "No data changes; nothing committed." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Weekly snapshot $(jq -r .week.id data/latest.json)"
+          git push

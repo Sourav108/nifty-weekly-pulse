@@ -1,9 +1,22 @@
+# Python
 .venv/
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Secrets
+.env
+.env.*
+
+# Node / Next / Vercel
+node_modules/
+.next/
+.vercel/
+
+# Misc
 data/cache/*.tmp
+data/*.tmp
 .DS_Store
 
-# Rendered site (built by Vercel / `python -m pipeline.render`)
-site/
+# NOTE: site/ is committed on purpose. The GitHub Action renders it and
+# Vercel serves it as static files (no build step on Vercel).
