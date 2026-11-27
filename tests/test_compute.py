@@ -32,7 +32,7 @@ def setup_universe(tmp_path, specs: dict[str, tuple[str, pd.DataFrame | None]],
     for sym, (sector, df) in specs.items():
         insts.append(Instrument(sym, f"{sym} Ltd", sector))
         if df is not None:
-            write_cache(cache_path(tmp_path, sym), df)
+            write_cache(cache_path(tmp_path, Instrument(sym, "", None).cache_name), df)
     bench = Instrument("NIFTY50", "Nifty 50", None, "^NSEI")
     write_cache(cache_path(tmp_path, "NIFTY50"), make_bars("2023-11-27", bench_end, seed=99, drop=drop))
     return Universe("Test", bench, insts)
@@ -193,3 +193,52 @@ def test_outputs_idempotent_and_latest_tracks_newest(tmp_path):
     idx = json.loads((out / "weekly" / "index.json").read_text())
     assert [w["id"] for w in idx["weeks"]] == ["2026-W48", "2026-W46"]
     assert json.loads((out / "latest.json").read_text())["week"]["id"] == "2026-W48"
+
+
+# --- per-symbol series (stock pages) ------------------------------------------
+
+def test_symbol_series_matches_indicators_and_cache(tmp_path):
+    df = make_bars(*FULL, seed=5, drop=["2026-11-24"])
+    as_of = pd.Timestamp("2026-11-27")
+    s = C.symbol_series(df, as_of)
+    keep = df.loc[:as_of]
+    keep = keep[keep.index > as_of - pd.DateOffset(years=3)]
+    # dates round-trip through the delta encoding
+    dates = [pd.Timestamp(s["first_date"])]
+    for d in s["date_deltas"]:
+        dates.append(dates[-1] + pd.Timedelta(days=d))
+    assert pd.DatetimeIndex(dates).equals(keep.index)
+    assert 3 in s["date_deltas"] and 2 in s["date_deltas"]          # weekend, and the 24 Nov holiday
+    assert s["close"] == [round(v, 2) for v in keep["Close"]]
+    assert s["volume"] == [int(round(v)) for v in keep["Volume"]]
+    # indicators come from the full history, then are sliced; leading NaNs become an offset
+    full = df["Close"].loc[:as_of]
+    for key, series, nd in (("dma_50", ind.sma(full, 50), 2), ("dma_200", ind.sma(full, 200), 2),
+                            ("rsi_14", ind.rsi(full, 14), 1)):
+        sliced = series[keep.index]
+        start = s[key]["start"]
+        assert sliced.iloc[:start].isna().all() and sliced.iloc[start:].notna().all()
+        assert s[key]["values"] == [round(v, nd) for v in sliced.iloc[start:]]
+        assert start + len(s[key]["values"]) == len(s["close"])
+
+
+def test_symbol_series_respects_as_of_and_short_history():
+    df = make_bars("2026-08-03", "2026-11-27", seed=2)
+    s = C.symbol_series(df, pd.Timestamp("2026-11-20"))
+    assert len(s["close"]) == len(df.loc[:"2026-11-20"])
+    assert s["dma_200"]["values"] == [] and s["dma_200"]["start"] == len(s["close"])
+    assert C.symbol_series(df.iloc[0:0], pd.Timestamp("2026-11-20")) is None
+
+
+def test_write_symbol_series_files_idempotent_and_pruned(tmp_path):
+    u = setup_universe(tmp_path / "cache", {"A": ("X", make_bars(*FULL, seed=1)),
+                                            "M&M": ("X", make_bars(*FULL, seed=2)), "GONE": ("X", None)})
+    out = tmp_path / "data"
+    changed = C.write_symbol_series(u, tmp_path / "cache", out)
+    assert sorted(p.name for p in changed) == ["A.json", "M_M.json"]   # no file for a symbol without data
+    assert C.write_symbol_series(u, tmp_path / "cache", out) == []      # unchanged -> nothing written
+    (out / "symbols" / "OLD.json").write_text("{}")                      # left the universe
+    assert [p.name for p in C.write_symbol_series(u, tmp_path / "cache", out)] == ["OLD.json"]
+    assert not (out / "symbols" / "OLD.json").exists()
+    doc = json.loads((out / "symbols" / "M_M.json").read_text())
+    assert doc["symbol"] == "M&M" and doc["as_of"] == "2026-11-27"

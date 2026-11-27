@@ -9,7 +9,8 @@ at 07:00 IST, and Vercel serves what the Action commits.
 config/universe.json ──► pipeline.fetch ──► data/cache/*.csv          (3y daily OHLCV per symbol)
                                          └► data/cache/fetch_report.json
                          pipeline.compute ─► data/weekly/<YYYY>-W<ww>.json, data/weekly/index.json, data/latest.json
-                         pipeline.render ──► site/  (index.html, w/<week>/index.html, data/…)  ──► Vercel (static)
+                                          └► data/symbols/<SYMBOL>.json          (3y daily series; gitignored, always regenerated)
+                         pipeline.render ──► site/  (index.html, w/<week>/, s/<SYMBOL>/, assets/, data/)  ──► Vercel (static)
 ```
 
 Each stage is a plain Python module with a CLI, and each stage only reads the
@@ -18,8 +19,8 @@ previous stage's files, so you can rerun any one of them on its own.
 | Stage | Module | Reads | Writes |
 |---|---|---|---|
 | 1. Fetch | `pipeline/fetch.py` (source: `pipeline/source.py`, cache: `pipeline/cache.py`) | `config/universe.json` | `data/cache/` |
-| 2. Compute | `pipeline/compute.py` (maths: `pipeline/indicators.py`) | `data/cache/` | `data/weekly/`, `data/latest.json` |
-| 3. Render | `pipeline/render.py` (standard library only) | `data/weekly/`, `config/universe.json` | `site/` |
+| 2. Compute | `pipeline/compute.py` (maths: `pipeline/indicators.py`) | `data/cache/` | `data/weekly/`, `data/latest.json`, `data/symbols/` |
+| 3. Render | `pipeline/render.py`, `pipeline/stock_page.py`, `pipeline/assets/` (standard library only) | `data/weekly/`, `data/symbols/`, `config/universe.json` | `site/` |
 | 4. Automate | `.github/workflows/weekly.yml` | — | commits `data/` and `site/` |
 
 ## Run it locally
@@ -44,9 +45,27 @@ Useful options:
 - `pipeline.compute --as-of 2026-10-14` builds the week that contains that date.
 - `pipeline.compute --backfill 26` builds the last 26 weeks, which is what fills the week picker.
 
+`data/symbols/` (the stock-page series) is derived from `data/cache/` and is not committed. `compute` regenerates it on every run, and `render` refuses to run if it is missing or older than the latest snapshot. A fresh clone therefore needs `compute` before `render`. `tests/test_clean_build.py` checks that a clean checkout rebuilds the committed `site/` byte for byte.
+
 Exit codes: `fetch` exits 1 if more than 10% of symbols fail or the benchmark
 can't be fetched. `compute` exits 1 if more than 10% of symbols have no weekly
 change. Either one fails the Action before anything gets committed.
+
+## The site
+
+- **`/`** shows the latest week, and **`/w/<YYYY-Www>/`** shows each past week (the week picker links to these). Each row in the constituents table links to that stock's page: the symbol is a real link, and clicking anywhere else on the row also opens it.
+- **`/s/<SYMBOL>/`** is one page per constituent of the latest week, always showing current data. `M&M` is served at `/s/M%26M/`. Each page has:
+  - a header with symbol, company, sector, latest close and week %;
+  - a price chart of daily closes with the 50 DMA (indigo) and 200 DMA (amber, dashed), with 3M / 6M / 1Y / 3Y buttons;
+  - an RSI 14 panel with reference lines at 70 and 30;
+  - volume bars, green on up days and red on down days;
+  - key stats: RSI 7 and 14, % vs 50 and 200 DMA, 52-week high and low, ATR %, and week volume vs the 10-week average;
+  - a back link to the weekly page.
+- **`/assets/site.<hash>.css`** and **`/assets/app.<hash>.js`** are shared by every page. Their names change whenever their content does, so they can be cached forever.
+
+How the charts work: hand-rolled inline SVG, no chart library. `pipeline/stock_page.py` draws the default 1Y range at build time, so the page is complete without JavaScript and nothing shifts on load. The full 3-year series is embedded in the page as JSON (nothing is fetched). `pipeline/assets/app.js` redraws other ranges and runs the hover crosshair: mouse, touch-drag, or keyboard (focus the chart, then use the arrows, Shift+arrows, Home/End and Esc). The JS geometry (`chartModel`) mirrors the Python geometry (`chart_model`) line for line, and `tests/test_stock_page.py` runs the JS in Node and checks that it produces exactly the same paths and labels as Python for every range. Lines stretch horizontally while axis labels and the tooltip are HTML, so text never distorts at any width.
+
+Size at 50 stocks: the whole site is 4.3 MiB raw and 1.3 MiB gzipped. A stock page is ≈ 48 KiB raw and 19 KiB gzipped (≈ 27 KiB of that is the embedded 3-year series), and the shared CSS and JS are 8 KiB gzipped. At 500 stocks (measured with a synthetic 500-symbol universe): 39 MiB raw, 11 MiB gzipped, 557 files; the series export takes 1.3 s and the render 1.0 s.
 
 ## Extend or change the universe
 
@@ -82,6 +101,8 @@ Everything is driven by `config/universe.json`. No code assumes 50 symbols.
 Scale, measured with a 500-symbol universe: the cold fetch takes ≈ 2–3 min in batches of 50, and a snapshot takes ≈ 4 s to compute. The page is 241 KiB (15 KiB gzipped), and sorting takes 13–22 ms on desktop and ≈ 60 ms on a 4×-throttled mobile CPU. That's fast enough that the table is neither virtualized nor paginated.
 
 ## Where each indicator is defined
+
+The stock-page chart series (`data/symbols/*.json`) come from the same functions: `sma(close, 50/200)` and `rsi(close, 14)`, computed over the full cached history and then trimmed to the last 3 years (`compute.symbol_series`). The stats panel reads the latest snapshot row, so it always matches the table.
 
 All maths lives in `pipeline/indicators.py`. Every function is pure (Series in, Series out) and returns NaN wherever its look-back isn't met, never a partial-window value. `pipeline/compute.py` only slices the series to the snapshot date and picks values out.
 
@@ -138,4 +159,7 @@ Vercel has no build step (`vercel.json`: empty `buildCommand`, `outputDirectory:
 - **Sticky table header on phones.** Below 760px the table scrolls sideways inside its own box, and the page (not the box) scrolls vertically, so there's no nested scrollbar. CSS can't make the header stick to the window while its box scrolls sideways, so on phones only the Symbol column is sticky. The header is sticky on desktop.
 - **Cron timing.** GitHub may start scheduled runs late under load. The fetch drops any bar dated "today" before 16:30 IST, so a late or manual run during market hours never caches a half-finished session.
 - **yfinance is unofficial.** It can break or rate-limit without notice. Dependencies are pinned, and retries with backoff plus the 10% failure threshold make a bad run fail loudly instead of publishing a half-empty snapshot.
+- **Stock pages show current data only.** Past weekly pages link to the same `/s/<SYMBOL>/` pages, which always show the latest data. A symbol that has left the universe has no stock page, so its row in old weeks isn't linked.
+- **The 200 DMA starts late in the 3Y view.** The cache holds 3 years, and the first 200 sessions are the average's warm-up, so in the 3Y range the 200 DMA begins around late 2024.
+- **Repository growth.** The Action commits `site/` every week; `data/symbols/` is gitignored and regenerated from `data/cache/` on every run. Each new week rewrites every stock page and every weekly page (all weekly pages list every week in the picker): about 3.5 MB of changed files a week at 50 stocks, and about 30 MB at 500. That's mostly single-line HTML that git delta-compresses poorly, so possibly a few hundred MB a year at 500. If you move to the Nifty 500, consider deploying `site/` from the Action with the Vercel CLI instead of committing it.
 - **History pages after a universe change.** Past weeks keep the universe they were built with. Run `compute --backfill N` to rebuild them with the new one.

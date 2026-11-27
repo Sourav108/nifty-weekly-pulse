@@ -158,15 +158,16 @@ def test_rsi_colouring_in_cells(snap):
     assert 'class="c-num rsi ob"' in html and 'class="c-num rsi os"' in html
 
 
-def test_build_site(tmp_path):
+def test_build_site(tmp_path, built_data):
     out = tmp_path / "site"
-    pages = R.build(ROOT / "data", out)
-    weeks = R.load_weeks(ROOT / "data")
+    pages = R.build(built_data, out)
+    weeks = R.load_weeks(built_data)
     assert (out / "index.html").exists()
     for w in weeks:
         assert (out / "w" / w["id"] / "index.html").exists()
         assert (out / "data" / "weekly" / f"{w['id']}.json").exists()
-    assert len(pages) == len(weeks) + 1
+    stock_pages = [p for p in pages if "/s/" in p.as_posix()]
+    assert len(pages) - len(stock_pages) == len(weeks) + 1
     latest_html = (out / "index.html").read_text()
     assert '<link rel="canonical" href="/">' in latest_html
     older = (out / "w" / weeks[-1]["id"] / "index.html").read_text()

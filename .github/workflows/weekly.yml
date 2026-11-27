@@ -37,7 +37,8 @@ jobs:
       - name: Fetch (delta) into data/cache
         run: python -m pipeline.fetch
 
-      - name: Compute weekly snapshot
+      - name: Compute weekly snapshot and per-symbol series
+        # also regenerates data/symbols/ (gitignored) from data/cache/; render needs it
         run: python -m pipeline.compute
 
       - name: Render static site

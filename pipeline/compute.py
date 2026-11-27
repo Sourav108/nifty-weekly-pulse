@@ -262,6 +262,79 @@ def write_outputs(snap: dict, data_dir: Path = DATA_DIR) -> list[Path]:
     return changed
 
 
+# --- per-symbol daily series (for the stock pages) -----------------------------
+
+SERIES_YEARS = 3
+
+
+def _offset_series(s: pd.Series, nd: int) -> dict[str, Any]:
+    """Drop the leading NaNs (look-back not met) and record where the values start."""
+    valid = s.notna().to_numpy()
+    start = int(valid.argmax()) if valid.any() else len(s)
+    return {"start": start, "values": [_clean_nd(v, nd) for v in s.iloc[start:]]}
+
+
+def _clean_nd(v: Any, nd: int | None) -> Any:
+    v = float(v)
+    if math.isnan(v) or math.isinf(v):
+        return None
+    return int(round(v)) if nd is None else round(v, nd)
+
+
+def symbol_series(bars: pd.DataFrame, as_of: pd.Timestamp, years: int = SERIES_YEARS) -> dict[str, Any] | None:
+    """Daily close / 50 & 200 DMA / RSI(14) / volume for the last `years` years up to as_of.
+
+    Indicators are computed on the full cached history and then sliced, so the
+    first visible DMA/RSI values are real, not warm-up artefacts. Dates are
+    delta-encoded (days since the previous session) to keep pages small.
+    """
+    df = bars.loc[:as_of]
+    if df.empty:
+        return None
+    c = df["Close"]
+    keep = df.index > as_of - pd.DateOffset(years=years)
+    idx = df.index[keep]
+    days = (idx - idx[0]).days
+    return {
+        "first_date": idx[0].strftime("%Y-%m-%d"),
+        "date_deltas": [int(d) for d in pd.Series(days).diff().fillna(0).astype(int)][1:],
+        "close": [_clean_nd(v, 2) for v in c[keep]],
+        "volume": [_clean_nd(v, None) for v in df["Volume"][keep]],
+        "dma_50": _offset_series(ind.sma(c, 50)[keep], 2),
+        "dma_200": _offset_series(ind.sma(c, 200)[keep], 2),
+        "rsi_14": _offset_series(ind.rsi(c, 14)[keep], 1),
+    }
+
+
+def write_symbol_series(u: Universe, cache_dir: Path = CACHE_DIR, data_dir: Path = DATA_DIR) -> list[Path]:
+    """data/symbols/<cache_name>.json for every constituent, as of the latest benchmark
+    session. Symbols with no data get no file; files for symbols that left the
+    universe are removed (the directory is fully generated)."""
+    bench = read_cache(cache_path(cache_dir, u.benchmark.cache_name))
+    if bench.empty:
+        raise ComputeFailed("no benchmark data")
+    as_of = bench.index[-1]
+    out_dir = Path(data_dir) / "symbols"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    changed, wanted = [], set()
+    for inst in u.constituents:
+        series = symbol_series(read_cache(cache_path(cache_dir, inst.cache_name)), as_of)
+        if series is None:
+            continue
+        doc = {"symbol": inst.symbol, "as_of": as_of.strftime("%Y-%m-%d"), **series}
+        path = out_dir / f"{inst.cache_name}.json"
+        wanted.add(path.name)
+        text = json.dumps(doc, separators=(",", ":"), ensure_ascii=False) + "\n"
+        if not path.exists() or path.read_text(encoding="utf-8") != text:
+            path.write_text(text, encoding="utf-8")
+            changed.append(path)
+    for stale in out_dir.glob("*.json"):
+        if stale.name not in wanted:
+            stale.unlink()
+            changed.append(stale)
+    return changed
+
+
 def backfill_dates(u: Universe, cache_dir: Path, n: int) -> list[date]:
     """Last session of each of the last n weeks in the benchmark's history."""
     bench = read_cache(cache_path(cache_dir, u.benchmark.cache_name))
@@ -291,6 +364,8 @@ def main(argv: list[str] | None = None) -> int:
                      snap["week"]["id"], snap["week"]["start"], snap["week"]["end"],
                      snap["week"]["sessions"], snap["breadth"], dq or "",
                      "written" if changed else "unchanged")
+        n = len(write_symbol_series(u, args.cache_dir, args.data_dir))
+        log.info("symbol series: %d file(s) written", n)
     except ComputeFailed as exc:
         log.error("COMPUTE FAILED: %s", exc)
         return 1

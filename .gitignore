@@ -13,6 +13,9 @@ node_modules/
 .next/
 .vercel/
 
+# Derived from data/cache by `python -m pipeline.compute`; never committed
+data/symbols/
+
 # Misc
 data/cache/*.tmp
 data/*.tmp
