@@ -59,7 +59,9 @@ jobs:
       - name: Commit snapshot, cache and site
         run: |
           git add data site
-          if git diff --cached --quiet; then
+          # fetch_report.json alone differing (e.g. "updated" -> "up_to_date") is not a data change.
+          if [ -z "$(git diff --cached --name-only -- . ':!data/cache/fetch_report.json')" ]; then
+            git reset -q
             echo "Nothing changed; skipping commit."
             echo "No data changes; nothing committed." >> "$GITHUB_STEP_SUMMARY"
             exit 0
