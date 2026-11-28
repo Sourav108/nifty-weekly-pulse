@@ -2,8 +2,7 @@
   "universe": "Nifty 50",
   "last_session": "2026-11-27",
   "counts": {
-    "up_to_date": 49,
-    "updated": 1
+    "up_to_date": 50
   },
   "benchmark": {
     "status": "updated",
@@ -235,7 +234,7 @@
       "last": "2026-11-27"
     },
     "RELIANCE": {
-      "status": "updated",
+      "status": "up_to_date",
       "bars": 739,
       "first": "2023-11-28",
       "last": "2026-11-27"
