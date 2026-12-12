@@ -5,7 +5,7 @@ import copy
 import json
 import shutil
 import subprocess
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -99,8 +99,13 @@ def test_chart_ranges_cover_expected_spans():
 
 
 def test_january_ticks_show_the_year():
-    labels = [lab for _, lab in model(load_series("RELIANCE"), "3Y")["xticks"]]
-    assert "2025" in labels and "2026" in labels and "Jul" in labels
+    # Fixed dates, not the live series: its 3-year window rolls forward, so years drop out of it.
+    start, end = date(2023, 10, 2), date(2026, 9, 30)
+    days = [d for i in range((end - start).days + 1) if (d := start + timedelta(days=i)).weekday() < 5]
+    n = len(days)
+    blank = [None] * n
+    m = SP.chart_model(days, [100 + i % 7 for i in range(n)], blank, blank, blank, [10] * n, "3Y")
+    assert [lab for _, lab in m["xticks"]] == ["2024", "Jul", "2025", "Jul", "2026", "Jul"]
 
 
 def test_volume_bars_coloured_by_day_direction():
@@ -156,7 +161,8 @@ def test_stock_page_content(latest):
     for label in ("RSI 7", "RSI 14", "vs 50 DMA", "vs 200 DMA", "52W high", "52W low", "ATR 14"):
         assert f"<dt>{label}</dt>" in html
     assert R.fmt_pct(row["pct_vs_dma_200"], 1) in html and R.fmt_inr(row["high_52w"]) in html
-    assert 'href="/"' in html and "Week 48" in html                 # back link
+    back = html.split('<a class="back" href="/">')[1].split("</a>")[0]
+    assert f'Week {latest["week"]["number"]}<' in back               # latest.json moves on every week
     body = html.split("<body", 1)[1]
     for bad in (">None<", "NaN", "undefined", ">nan<"):
         assert bad not in body
