@@ -183,6 +183,39 @@ def summary_strip(s: dict) -> str:
             f'{mover("Top gainer", s["top_gainers"])}{mover("Top loser", s["top_losers"])}{breadth}</section>')
 
 
+def movers_block(s: dict, stock_pages: set[str] | None = None) -> str:
+    """Top gainers, top losers, and stocks that changed sides of their 200 DMA this week."""
+    def row(m: dict, value: str, cls: str, tip: str) -> str:
+        sym = e(m["symbol"])
+        if stock_pages is None or m["symbol"] in stock_pages:
+            sym = f'<a href="{stock_url(m["symbol"])}">{sym}</a>'
+        return (f'<li title="{e(tip)}"><span class="msym">{sym}</span><span class="mname">{e(m["name"])}</span>'
+                f'<span class="sval {cls}">{value}</span></li>')
+
+    def week_row(m: dict) -> str:
+        v = m["week_change_pct"]
+        return row(m, fmt_pct(v), direction(v), f'{m["name"]}: {fmt_pct(v)} this week, close {fmt_inr(m["close"])}')
+
+    def cross_row(m: dict) -> str:
+        up = m["direction"] == "above"
+        return row(m, f'{"↑ Above" if up else "↓ Below"}', "up" if up else "down",
+                   f'{m["name"]}: crossed {m["direction"]}, close {fmt_inr(m["close"])}, '
+                   f'200 DMA {fmt_inr(m["dma_200"])} ({fmt_pct(m["pct_vs_dma_200"])})')
+
+    def column(key: str, title: str, items: list[str], none: str) -> str:
+        return (f'<div class="mcol"><h3 id="h-{key}">{title} <span class="count">{len(items)}</span></h3>'
+                f'<ul class="srows" aria-labelledby="h-{key}">{"".join(items) or f"""<li class="none">{none}</li>"""}</ul></div>')
+
+    return (
+        '<section class="movers" aria-labelledby="h-movers">'
+        '<div class="sechead"><h2 id="h-movers">Biggest movers</h2>'
+        '<p class="note">200 DMA: last week\'s final close vs this week\'s</p></div><div class="mcols">'
+        + column("topgain", "Top gainers", [week_row(m) for m in s["top_gainers"]], "No stock gained")
+        + column("toploss", "Top losers", [week_row(m) for m in s["top_losers"]], "No stock fell")
+        + column("cross200", "Crossed 200 DMA", [cross_row(m) for m in s["dma_200_crosses"]], "No stock crossed")
+        + '</div></section>')
+
+
 def sectors_block(s: dict, labels: dict[str, str]) -> str:
     secs = s["sectors"]
     if not secs:
@@ -412,6 +445,7 @@ def render_page(s: dict, weeks: list[dict], sector_labels: dict[str, str] | None
     <p class="meta"><span>NSE close</span><span>{sessions}</span><span class="gen">Generated <time datetime="{e(s["generated_at"])}">{e(fmt_generated(s["generated_at"]))}</time></span></p>
   </div>
   {summary_strip(s)}
+  {movers_block(s, stock_pages)}
   {sectors_block(s, sector_labels or {})}
   {table_block(s, stock_pages)}"""
     return page_shell(

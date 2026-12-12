@@ -3,6 +3,7 @@ name: Weekly snapshot
 on:
   schedule:
     - cron: "30 1 * * 6"   # 01:30 UTC Saturday = 07:00 IST
+    - cron: "47 6 * * 6"   # 06:47 UTC Saturday = 12:17 IST: backup, commits nothing if the first run worked
   workflow_dispatch:
 
 permissions:
@@ -22,6 +23,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The branch tip, not the commit at trigger time: a run that queued behind
+          # another must see what that one pushed, or it rebuilds the week and can't push.
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-python@v7
         with:
@@ -35,9 +40,11 @@ jobs:
         run: pytest -q
 
       - name: Fetch (delta) into data/cache
+        id: fetch
         run: python -m pipeline.fetch
 
       - name: Compute weekly snapshot and per-symbol series
+        id: compute
         # also regenerates data/symbols/ (gitignored) from data/cache/; render needs it
         run: python -m pipeline.compute
 
@@ -46,13 +53,16 @@ jobs:
 
       - name: Summary
         if: always()
+        # Only describe data this run produced: after a failure, data/ still holds last week's files.
         run: |
           {
             echo "### Weekly snapshot"
-            if [ -f data/latest.json ]; then
-              jq -r '"Week **\(.week.id)** (\(.week.start) to \(.week.end), \(.week.sessions) sessions)  \n\(.benchmark.name) \(.benchmark.close) (\(.benchmark.week_change_pct)%), \(.breadth.advances) advances / \(.breadth.declines) declines"' data/latest.json
+            if [ "${{ steps.compute.outcome }}" = success ]; then
+              python -m pipeline.summary
+            else
+              echo "The run stopped before building a snapshot; nothing was published."
             fi
-            if [ -f data/cache/fetch_report.json ]; then
+            if [ "${{ steps.fetch.outcome }}" = success ]; then
               echo; echo "Fetch: \`$(jq -c .counts data/cache/fetch_report.json)\`"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
@@ -60,8 +70,10 @@ jobs:
       - name: Commit snapshot, cache and site
         run: |
           git add data site
-          # fetch_report.json alone differing (e.g. "updated" -> "up_to_date") is not a data change.
-          if [ -z "$(git diff --cached --name-only -- . ':!data/cache/fetch_report.json')" ]; then
+          # Commit only if something published changed. data/cache/ can differ by itself: statuses in
+          # fetch_report.json, or Yahoo filling in the index's volume late (which nothing uses).
+          # Skipping loses nothing: the next fetch re-reads the last few bars.
+          if [ -z "$(git diff --cached --name-only -- data site ':!data/cache')" ]; then
             git reset -q
             echo "Nothing changed; skipping commit."
             echo "No data changes; nothing committed." >> "$GITHUB_STEP_SUMMARY"

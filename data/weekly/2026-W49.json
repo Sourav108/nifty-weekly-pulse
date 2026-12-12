@@ -233,6 +233,58 @@
       "week_change_pct": -3.14
     }
   ],
+  "dma_200_crosses": [
+    {
+      "symbol": "BEL",
+      "name": "Bharat Electronics",
+      "sector": "Capital Goods",
+      "close": 420.55,
+      "week_change_pct": 2.21,
+      "dma_200": 412.93,
+      "pct_vs_dma_200": 1.84,
+      "direction": "above"
+    },
+    {
+      "symbol": "INFY",
+      "name": "Infosys",
+      "sector": "Information Technology",
+      "close": 1171.3,
+      "week_change_pct": 1.74,
+      "dma_200": 1161.23,
+      "pct_vs_dma_200": 0.87,
+      "direction": "above"
+    },
+    {
+      "symbol": "BAJAJ-AUTO",
+      "name": "Bajaj Auto",
+      "sector": "Automobile and Auto Components",
+      "close": 10027.0,
+      "week_change_pct": -4.37,
+      "dma_200": 10420.41,
+      "pct_vs_dma_200": -3.78,
+      "direction": "below"
+    },
+    {
+      "symbol": "BAJAJFINSV",
+      "name": "Bajaj Finserv",
+      "sector": "Financial Services",
+      "close": 1776.6,
+      "week_change_pct": -3.92,
+      "dma_200": 1839.0,
+      "pct_vs_dma_200": -3.39,
+      "direction": "below"
+    },
+    {
+      "symbol": "HDFCLIFE",
+      "name": "HDFC Life Insurance Company",
+      "sector": "Financial Services",
+      "close": 575.9,
+      "week_change_pct": -2.13,
+      "dma_200": 583.78,
+      "pct_vs_dma_200": -1.35,
+      "direction": "below"
+    }
+  ],
   "data_quality": {
     "insufficient_history": [],
     "stale": [],
@@ -263,7 +315,8 @@
       "volume_week": 10680639,
       "volume_vs_10w_avg": 1.48,
       "atr_14": 72.48,
-      "atr_14_pct": 2.77
+      "atr_14_pct": 2.77,
+      "dma_200_cross": null
     },
     {
       "symbol": "ADANIPORTS",
@@ -289,7 +342,8 @@
       "volume_week": 17120010,
       "volume_vs_10w_avg": 1.19,
       "atr_14": 44.58,
-      "atr_14_pct": 2.33
+      "atr_14_pct": 2.33,
+      "dma_200_cross": null
     },
     {
       "symbol": "APOLLOHOSP",
@@ -315,7 +369,8 @@
       "volume_week": 2348977,
       "volume_vs_10w_avg": 0.77,
       "atr_14": 203.2,
-      "atr_14_pct": 2.19
+      "atr_14_pct": 2.19,
+      "dma_200_cross": null
     },
     {
       "symbol": "ASIANPAINT",
@@ -341,7 +396,8 @@
       "volume_week": 6555958,
       "volume_vs_10w_avg": 1.55,
       "atr_14": 59.85,
-      "atr_14_pct": 2.32
+      "atr_14_pct": 2.32,
+      "dma_200_cross": null
     },
     {
       "symbol": "AXISBANK",
@@ -367,7 +423,8 @@
       "volume_week": 41137705,
       "volume_vs_10w_avg": 1.12,
       "atr_14": 35.39,
-      "atr_14_pct": 2.45
+      "atr_14_pct": 2.45,
+      "dma_200_cross": null
     },
     {
       "symbol": "BSE",
@@ -393,7 +450,8 @@
       "volume_week": 17427640,
       "volume_vs_10w_avg": 0.73,
       "atr_14": 120.6,
-      "atr_14_pct": 2.93
+      "atr_14_pct": 2.93,
+      "dma_200_cross": null
     },
     {
       "symbol": "BAJAJ-AUTO",
@@ -419,7 +477,8 @@
       "volume_week": 2426125,
       "volume_vs_10w_avg": 1.4,
       "atr_14": 270.19,
-      "atr_14_pct": 2.69
+      "atr_14_pct": 2.69,
+      "dma_200_cross": "below"
     },
     {
       "symbol": "BAJFINANCE",
@@ -445,7 +504,8 @@
       "volume_week": 43332663,
       "volume_vs_10w_avg": 0.97,
       "atr_14": 29.02,
-      "atr_14_pct": 2.74
+      "atr_14_pct": 2.74,
+      "dma_200_cross": null
     },
     {
       "symbol": "BAJAJFINSV",
@@ -471,7 +531,8 @@
       "volume_week": 6389860,
       "volume_vs_10w_avg": 1.13,
       "atr_14": 48.6,
-      "atr_14_pct": 2.74
+      "atr_14_pct": 2.74,
+      "dma_200_cross": "below"
     },
     {
       "symbol": "BEL",
@@ -497,7 +558,8 @@
       "volume_week": 79848671,
       "volume_vs_10w_avg": 1.57,
       "atr_14": 8.75,
-      "atr_14_pct": 2.08
+      "atr_14_pct": 2.08,
+      "dma_200_cross": "above"
     },
     {
       "symbol": "BHARTIARTL",
@@ -523,7 +585,8 @@
       "volume_week": 37337859,
       "volume_vs_10w_avg": 0.92,
       "atr_14": 46.25,
-      "atr_14_pct": 2.26
+      "atr_14_pct": 2.26,
+      "dma_200_cross": null
     },
     {
       "symbol": "CIPLA",
@@ -549,7 +612,8 @@
       "volume_week": 13834871,
       "volume_vs_10w_avg": 2.13,
       "atr_14": 29.16,
-      "atr_14_pct": 1.98
+      "atr_14_pct": 1.98,
+      "dma_200_cross": null
     },
     {
       "symbol": "COALINDIA",
@@ -575,7 +639,8 @@
       "volume_week": 47937120,
       "volume_vs_10w_avg": 1.2,
       "atr_14": 7.52,
-      "atr_14_pct": 1.94
+      "atr_14_pct": 1.94,
+      "dma_200_cross": null
     },
     {
       "symbol": "DRREDDY",
@@ -601,7 +666,8 @@
       "volume_week": 14299519,
       "volume_vs_10w_avg": 1.4,
       "atr_14": 27.76,
-      "atr_14_pct": 2.01
+      "atr_14_pct": 2.01,
+      "dma_200_cross": null
     },
     {
       "symbol": "EICHERMOT",
@@ -627,7 +693,8 @@
       "volume_week": 3813896,
       "volume_vs_10w_avg": 1.54,
       "atr_14": 195.02,
-      "atr_14_pct": 2.41
+      "atr_14_pct": 2.41,
+      "dma_200_cross": null
     },
     {
       "symbol": "ETERNAL",
@@ -653,7 +720,8 @@
       "volume_week": 94451067,
       "volume_vs_10w_avg": 0.76,
       "atr_14": 9.93,
-      "atr_14_pct": 2.67
+      "atr_14_pct": 2.67,
+      "dma_200_cross": null
     },
     {
       "symbol": "GRASIM",
@@ -679,7 +747,8 @@
       "volume_week": 4046123,
       "volume_vs_10w_avg": 1.35,
       "atr_14": 74.06,
-      "atr_14_pct": 2.45
+      "atr_14_pct": 2.45,
+      "dma_200_cross": null
     },
     {
       "symbol": "HCLTECH",
@@ -705,7 +774,8 @@
       "volume_week": 18137483,
       "volume_vs_10w_avg": 0.95,
       "atr_14": 42.92,
-      "atr_14_pct": 2.98
+      "atr_14_pct": 2.98,
+      "dma_200_cross": null
     },
     {
       "symbol": "HDFCBANK",
@@ -731,7 +801,8 @@
       "volume_week": 156412974,
       "volume_vs_10w_avg": 0.85,
       "atr_14": 19.79,
-      "atr_14_pct": 2.3
+      "atr_14_pct": 2.3,
+      "dma_200_cross": null
     },
     {
       "symbol": "HDFCLIFE",
@@ -757,7 +828,8 @@
       "volume_week": 13432555,
       "volume_vs_10w_avg": 0.78,
       "atr_14": 15.6,
-      "atr_14_pct": 2.71
+      "atr_14_pct": 2.71,
+      "dma_200_cross": "below"
     },
     {
       "symbol": "HINDALCO",
@@ -783,7 +855,8 @@
       "volume_week": 35506326,
       "volume_vs_10w_avg": 1.22,
       "atr_14": 23.65,
-      "atr_14_pct": 2.61
+      "atr_14_pct": 2.61,
+      "dma_200_cross": null
     },
     {
       "symbol": "HINDUNILVR",
@@ -809,7 +882,8 @@
       "volume_week": 13857321,
       "volume_vs_10w_avg": 1.68,
       "atr_14": 51.0,
-      "atr_14_pct": 2.31
+      "atr_14_pct": 2.31,
+      "dma_200_cross": null
     },
     {
       "symbol": "ICICIBANK",
@@ -835,7 +909,8 @@
       "volume_week": 80630005,
       "volume_vs_10w_avg": 1.13,
       "atr_14": 38.11,
-      "atr_14_pct": 2.29
+      "atr_14_pct": 2.29,
+      "dma_200_cross": null
     },
     {
       "symbol": "ITC",
@@ -861,7 +936,8 @@
       "volume_week": 84322033,
       "volume_vs_10w_avg": 0.79,
       "atr_14": 6.54,
-      "atr_14_pct": 2.16
+      "atr_14_pct": 2.16,
+      "dma_200_cross": null
     },
     {
       "symbol": "INFY",
@@ -887,7 +963,8 @@
       "volume_week": 54730829,
       "volume_vs_10w_avg": 0.84,
       "atr_14": 34.78,
-      "atr_14_pct": 2.97
+      "atr_14_pct": 2.97,
+      "dma_200_cross": "above"
     },
     {
       "symbol": "INDIGO",
@@ -913,7 +990,8 @@
       "volume_week": 3865943,
       "volume_vs_10w_avg": 0.95,
       "atr_14": 141.59,
-      "atr_14_pct": 2.54
+      "atr_14_pct": 2.54,
+      "dma_200_cross": null
     },
     {
       "symbol": "JSWSTEEL",
@@ -939,7 +1017,8 @@
       "volume_week": 14042019,
       "volume_vs_10w_avg": 1.43,
       "atr_14": 28.72,
-      "atr_14_pct": 2.2
+      "atr_14_pct": 2.2,
+      "dma_200_cross": null
     },
     {
       "symbol": "JIOFIN",
@@ -965,7 +1044,8 @@
       "volume_week": 47764094,
       "volume_vs_10w_avg": 0.71,
       "atr_14": 4.95,
-      "atr_14_pct": 2.29
+      "atr_14_pct": 2.29,
+      "dma_200_cross": null
     },
     {
       "symbol": "KOTAKBANK",
@@ -991,7 +1071,8 @@
       "volume_week": 95853647,
       "volume_vs_10w_avg": 0.86,
       "atr_14": 11.91,
-      "atr_14_pct": 2.25
+      "atr_14_pct": 2.25,
+      "dma_200_cross": null
     },
     {
       "symbol": "LT",
@@ -1017,7 +1098,8 @@
       "volume_week": 8962772,
       "volume_vs_10w_avg": 0.9,
       "atr_14": 72.28,
-      "atr_14_pct": 1.76
+      "atr_14_pct": 1.76,
+      "dma_200_cross": null
     },
     {
       "symbol": "M&M",
@@ -1043,7 +1125,8 @@
       "volume_week": 10815823,
       "volume_vs_10w_avg": 0.78,
       "atr_14": 88.94,
-      "atr_14_pct": 2.63
+      "atr_14_pct": 2.63,
+      "dma_200_cross": null
     },
     {
       "symbol": "MARUTI",
@@ -1069,7 +1152,8 @@
       "volume_week": 2333187,
       "volume_vs_10w_avg": 0.82,
       "atr_14": 332.45,
-      "atr_14_pct": 2.46
+      "atr_14_pct": 2.46,
+      "dma_200_cross": null
     },
     {
       "symbol": "MAXHEALTH",
@@ -1095,7 +1179,8 @@
       "volume_week": 13702826,
       "volume_vs_10w_avg": 0.72,
       "atr_14": 32.39,
-      "atr_14_pct": 2.98
+      "atr_14_pct": 2.98,
+      "dma_200_cross": null
     },
     {
       "symbol": "NTPC",
@@ -1121,7 +1206,8 @@
       "volume_week": 71444184,
       "volume_vs_10w_avg": 1.61,
       "atr_14": 7.37,
-      "atr_14_pct": 2.29
+      "atr_14_pct": 2.29,
+      "dma_200_cross": null
     },
     {
       "symbol": "NESTLEIND",
@@ -1147,7 +1233,8 @@
       "volume_week": 7281538,
       "volume_vs_10w_avg": 0.85,
       "atr_14": 29.72,
-      "atr_14_pct": 2.3
+      "atr_14_pct": 2.3,
+      "dma_200_cross": null
     },
     {
       "symbol": "ONGC",
@@ -1173,7 +1260,8 @@
       "volume_week": 60291696,
       "volume_vs_10w_avg": 1.03,
       "atr_14": 3.75,
-      "atr_14_pct": 1.69
+      "atr_14_pct": 1.69,
+      "dma_200_cross": null
     },
     {
       "symbol": "POWERGRID",
@@ -1199,7 +1287,8 @@
       "volume_week": 83783479,
       "volume_vs_10w_avg": 1.65,
       "atr_14": 7.11,
-      "atr_14_pct": 2.72
+      "atr_14_pct": 2.72,
+      "dma_200_cross": null
     },
     {
       "symbol": "RELIANCE",
@@ -1225,7 +1314,8 @@
       "volume_week": 92599115,
       "volume_vs_10w_avg": 1.06,
       "atr_14": 28.88,
-      "atr_14_pct": 2.15
+      "atr_14_pct": 2.15,
+      "dma_200_cross": null
     },
     {
       "symbol": "SBILIFE",
@@ -1251,7 +1341,8 @@
       "volume_week": 5569272,
       "volume_vs_10w_avg": 0.88,
       "atr_14": 40.41,
-      "atr_14_pct": 2.21
+      "atr_14_pct": 2.21,
+      "dma_200_cross": null
     },
     {
       "symbol": "SHRIRAMFIN",
@@ -1277,7 +1368,8 @@
       "volume_week": 41446477,
       "volume_vs_10w_avg": 1.39,
       "atr_14": 29.76,
-      "atr_14_pct": 3.29
+      "atr_14_pct": 3.29,
+      "dma_200_cross": null
     },
     {
       "symbol": "SBIN",
@@ -1303,7 +1395,8 @@
       "volume_week": 54826320,
       "volume_vs_10w_avg": 0.85,
       "atr_14": 26.08,
-      "atr_14_pct": 2.31
+      "atr_14_pct": 2.31,
+      "dma_200_cross": null
     },
     {
       "symbol": "SUNPHARMA",
@@ -1329,7 +1422,8 @@
       "volume_week": 12338475,
       "volume_vs_10w_avg": 1.27,
       "atr_14": 42.66,
-      "atr_14_pct": 2.28
+      "atr_14_pct": 2.28,
+      "dma_200_cross": null
     },
     {
       "symbol": "TCS",
@@ -1355,7 +1449,8 @@
       "volume_week": 17831129,
       "volume_vs_10w_avg": 0.78,
       "atr_14": 75.87,
-      "atr_14_pct": 2.98
+      "atr_14_pct": 2.98,
+      "dma_200_cross": null
     },
     {
       "symbol": "TATACONSUM",
@@ -1381,7 +1476,8 @@
       "volume_week": 9677437,
       "volume_vs_10w_avg": 1.25,
       "atr_14": 26.89,
-      "atr_14_pct": 2.41
+      "atr_14_pct": 2.41,
+      "dma_200_cross": null
     },
     {
       "symbol": "TMPV",
@@ -1407,7 +1503,8 @@
       "volume_week": 65115464,
       "volume_vs_10w_avg": 1.22,
       "atr_14": 8.08,
-      "atr_14_pct": 3.12
+      "atr_14_pct": 3.12,
+      "dma_200_cross": null
     },
     {
       "symbol": "TATASTEEL",
@@ -1433,7 +1530,8 @@
       "volume_week": 183866899,
       "volume_vs_10w_avg": 1.22,
       "atr_14": 4.81,
-      "atr_14_pct": 2.97
+      "atr_14_pct": 2.97,
+      "dma_200_cross": null
     },
     {
       "symbol": "TECHM",
@@ -1459,7 +1557,8 @@
       "volume_week": 24117876,
       "volume_vs_10w_avg": 0.81,
       "atr_14": 27.29,
-      "atr_14_pct": 2.99
+      "atr_14_pct": 2.99,
+      "dma_200_cross": null
     },
     {
       "symbol": "TITAN",
@@ -1485,7 +1584,8 @@
       "volume_week": 6071426,
       "volume_vs_10w_avg": 1.27,
       "atr_14": 116.88,
-      "atr_14_pct": 2.55
+      "atr_14_pct": 2.55,
+      "dma_200_cross": null
     },
     {
       "symbol": "TRENT",
@@ -1511,7 +1611,8 @@
       "volume_week": 6489106,
       "volume_vs_10w_avg": 1.22,
       "atr_14": 90.96,
-      "atr_14_pct": 2.71
+      "atr_14_pct": 2.71,
+      "dma_200_cross": null
     },
     {
       "symbol": "ULTRACEMCO",
@@ -1537,7 +1638,8 @@
       "volume_week": 1506435,
       "volume_vs_10w_avg": 1.08,
       "atr_14": 282.51,
-      "atr_14_pct": 2.38
+      "atr_14_pct": 2.38,
+      "dma_200_cross": null
     }
   ]
 }

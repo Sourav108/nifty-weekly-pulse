@@ -165,6 +165,21 @@ def week_change_points(close: pd.Series) -> pd.Series:
     return (w - w.shift(1)).rename("week_change_pts")
 
 
+def week_sma_cross(close: pd.Series, window: int) -> pd.Series:
+    """Per week: +1 if the close crossed above its `window`-session SMA, -1 if below, 0 if neither.
+
+    Compares the week's final close with the SMA on that day, against the same
+    reading at the previous week's final close. A cross that reverses within the
+    week is therefore 0. NaN until both weeks have an SMA."""
+    gap = weekly_close(close.astype("float64") - sma(close, window))
+    gap = gap.reindex(weekly_close(close).index)
+    prev = gap.shift(1)
+    out = pd.Series(0.0, index=gap.index, name=f"week_sma_{window}_cross")
+    out[(prev <= 0) & (gap > 0)] = 1.0
+    out[(prev >= 0) & (gap < 0)] = -1.0
+    return out.where(gap.notna() & prev.notna())
+
+
 def weekly_volume(volume: pd.Series) -> pd.Series:
     """Total volume traded per week."""
     v = volume.astype("float64")

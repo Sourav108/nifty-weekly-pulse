@@ -45,6 +45,7 @@ ROUNDING: dict[str, int | None] = {
     "atr_14": 2, "atr_14_pct": 2,
 }
 INDICATOR_FIELDS = list(ROUNDING)
+CROSS = {1.0: "above", -1.0: "below"}  # side of the 200 DMA the stock moved to
 
 
 class ComputeFailed(RuntimeError):
@@ -82,7 +83,7 @@ def symbol_row(inst: Instrument, bars: pd.DataFrame, as_of: pd.Timestamp,
                wk: pd.Timestamp) -> dict[str, Any]:
     row: dict[str, Any] = {"symbol": inst.symbol, "name": inst.name, "sector": inst.sector}
     df = bars.loc[:as_of]
-    blank = {f: None for f in INDICATOR_FIELDS}
+    blank = {**{f: None for f in INDICATOR_FIELDS}, "dma_200_cross": None}
     if df.empty:
         return {**row, "status": "missing", "bars": 0, "last_date": None, **blank}
 
@@ -114,6 +115,7 @@ def symbol_row(inst: Instrument, bars: pd.DataFrame, as_of: pd.Timestamp,
     }
     row["status"] = "insufficient_history" if len(df) < MIN_BARS_FULL else "ok"
     row.update({f: _clean(values[f], f) for f in INDICATOR_FIELDS})
+    row["dma_200_cross"] = CROSS.get(_at(ind.week_sma_cross(c, 200), wk))
     return row
 
 
@@ -147,6 +149,15 @@ def movers(rows: list[dict], n: int = TOP_N) -> tuple[list[dict], list[dict]]:
     losers = sorted(have, key=lambda r: (r["week_change_pct"], r["symbol"]))[:n]
     return [slim(r) for r in gainers if r["week_change_pct"] > 0], \
            [slim(r) for r in losers if r["week_change_pct"] < 0]
+
+
+def dma_200_crosses(rows: list[dict]) -> list[dict]:
+    """Stocks that ended the week on the other side of their 200 DMA: moves above
+    first, then below, each with the stock furthest from its average first."""
+    keep = ("symbol", "name", "sector", "close", "week_change_pct", "dma_200", "pct_vs_dma_200")
+    crossed = sorted((r for r in rows if r["dma_200_cross"]),
+                     key=lambda r: (r["dma_200_cross"], -abs(r["pct_vs_dma_200"]), r["symbol"]))
+    return [{**{k: r[k] for k in keep}, "direction": r["dma_200_cross"]} for r in crossed]
 
 
 def build_snapshot(u: Universe, cache_dir: Path = CACHE_DIR, as_of: date | None = None,
@@ -205,6 +216,7 @@ def build_snapshot(u: Universe, cache_dir: Path = CACHE_DIR, as_of: date | None 
         "sectors": sector_performance(rows),
         "top_gainers": gainers,
         "top_losers": losers,
+        "dma_200_crosses": dma_200_crosses(rows),
         "data_quality": {
             s: [r["symbol"] for r in rows if r["status"] == s]
             for s in ("insufficient_history", "stale", "missing")

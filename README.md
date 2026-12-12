@@ -1,27 +1,51 @@
 # Nifty Weekly Pulse
 
 A weekly snapshot of the Nifty 50 (or any NSE universe you configure): weekly
-change, RSI, distance from the 200-day average, volume and sector moves,
-published as a fast static page. A GitHub Action refreshes it every Saturday
-at 07:00 IST, and Vercel serves what the Action commits.
+change, biggest movers, RSI, distance from the 200-day average, volume and
+sector moves, published as a static page. A GitHub Action refreshes it every
+Saturday, and Vercel serves what the Action commits.
 
-```
-config/universe.json ──► pipeline.fetch ──► data/cache/*.csv          (3y daily OHLCV per symbol)
-                                         └► data/cache/fetch_report.json
-                         pipeline.compute ─► data/weekly/<YYYY>-W<ww>.json, data/weekly/index.json, data/latest.json
-                                          └► data/symbols/<SYMBOL>.json          (3y daily series; gitignored, always regenerated)
-                         pipeline.render ──► site/  (index.html, w/<week>/, s/<SYMBOL>/, assets/, data/)  ──► Vercel (static)
-```
+## How it works
 
-Each stage is a plain Python module with a CLI, and each stage only reads the
-previous stage's files, so you can rerun any one of them on its own.
+Four steps run in order. Each reads only the files the previous one wrote, so any step can be rerun on its own.
 
-| Stage | Module | Reads | Writes |
-|---|---|---|---|
-| 1. Fetch | `pipeline/fetch.py` (source: `pipeline/source.py`, cache: `pipeline/cache.py`) | `config/universe.json` | `data/cache/` |
-| 2. Compute | `pipeline/compute.py` (maths: `pipeline/indicators.py`) | `data/cache/` | `data/weekly/`, `data/latest.json`, `data/symbols/` |
-| 3. Render | `pipeline/render.py`, `pipeline/stock_page.py`, `pipeline/assets/` (standard library only) | `data/weekly/`, `data/symbols/`, `config/universe.json` | `site/` |
-| 4. Automate | `.github/workflows/weekly.yml` | — | commits `data/` and `site/` |
+1. **Fetch** (`pipeline/fetch.py`) downloads daily prices from Yahoo Finance for every symbol in `config/universe.json`. The first run takes 3 years; later runs take only the new days plus a 5-day overlap, which picks up corrections and splits.
+2. **Compute** (`pipeline/compute.py`, maths in `pipeline/indicators.py`) turns those prices into one snapshot for the week: index change, sectors, biggest movers, and a row per stock.
+3. **Render** (`pipeline/render.py`, `pipeline/stock_page.py`) writes the snapshots out as plain HTML in `site/`.
+4. **Commit** (`.github/workflows/weekly.yml`) pushes `data/` and `site/`. Vercel deploys the push.
+
+**Data files**
+
+| File | Holds | Committed |
+|---|---|---|
+| `data/cache/<SYMBOL>.csv` | Daily open, high, low, close and volume: the only input to compute | yes |
+| `data/cache/fetch_report.json` | What the last fetch did for each symbol | yes |
+| `data/weekly/<YYYY>-W<ww>.json` | The snapshot for one week | yes |
+| `data/weekly/index.json` | The list of weeks, for the week picker | yes |
+| `data/latest.json` | A copy of the newest snapshot. Changes every week. | yes |
+| `data/symbols/<SYMBOL>.json` | 3-year chart series for the stock pages, rebuilt by every compute | no |
+
+**Schedule**
+
+The Action runs on Saturday at 01:30 UTC (07:00 IST), with a backup at 06:47 UTC (12:17 IST). GitHub often starts scheduled runs hours late and can drop them, so treat both as "some time on Saturday".
+
+Both do the same work. If the first run succeeded, the backup finds no new prices, rebuilds identical files and commits nothing. If the first was late, dropped or failed, the backup publishes the week. If both are waiting at once they run one after the other, and the second starts from what the first pushed.
+
+A commit happens only when a snapshot or a page changed. A change in `data/cache/` alone is ignored, because Yahoo sometimes fills in the index's volume hours later and nothing uses it.
+
+**Tests**
+
+`pytest` runs offline, and the Action runs it before fetching, so it sees the data committed by the previous run.
+
+| File in `tests/` | Covers | Data |
+|---|---|---|
+| `test_indicators.py` | The maths, against published and TA-Lib values | fixed |
+| `test_fetch.py` | Caching, retries, splits, failures | fake source |
+| `test_compute.py`, `test_movers.py` | Snapshots; movers and 200 DMA crosses | synthetic, fixed dates |
+| `test_render.py`, `test_stock_page.py` | Formatting, page structure, chart geometry | mostly committed data |
+| `test_clean_build.py` | A fresh clone rebuilds `site/` byte for byte | committed data |
+
+Committed data changes every week, so a test that reads it must take its expected values from it too. Never write a week, date or price into such a test.
 
 ## Run it locally
 
@@ -119,6 +143,7 @@ All maths lives in `pipeline/indicators.py`. Every function is pure (Series in, 
 | `volume_vs_10w_avg` | `volume_vs_avg(volume, 10)` | This week's average *daily* volume ÷ the average daily volume of the previous 10 weeks. Per-session, so a 4-day holiday week doesn't read as quiet. |
 | `atr_14`, `atr_14_pct` | `atr(high, low, close, 14)` | Wilder's ATR, seeded like TA-Lib (mean of TR₁…TR₁₄). `atr_14_pct` is ATR as a % of close. |
 | breadth, sectors, top movers | `compute.breadth`, `sector_performance`, `movers` | Advance/decline uses the 2dp-rounded week %. Sector change is the equal-weighted mean. Movers are the top 5 each way. |
+| `dma_200_cross`, `dma_200_crosses` | `week_sma_cross(close, 200)`, `compute.dma_200_crosses` | `above` or `below` if this week's final close is on the other side of its 200 DMA from last week's final close, each against that day's average. A cross that reverses within the week doesn't count. Blank without a 200 DMA in both weeks. |
 
 Each row also carries a `status`:
 
@@ -136,11 +161,7 @@ How the indicators are verified (`tests/test_indicators.py`):
 
 ## Automation and deploy
 
-`.github/workflows/weekly.yml` runs on `cron: "30 1 * * 6"` (07:00 IST Saturday) and on manual dispatch:
-
-1. tests → fetch → compute → render. Any non-zero exit fails the job, so nothing is committed.
-2. `git add data site`. If there's no diff, it exits cleanly without committing.
-3. Otherwise it commits as `github-actions[bot]` using the default `GITHUB_TOKEN` (`contents: write`) and pushes. Vercel's Git integration deploys the push.
+The schedule and commit rule are described in [How it works](#how-it-works). The workflow can also be started by hand from the Actions tab. Any step that exits non-zero fails the job, so nothing is committed. The job summary shows the week's movers, or says that the run stopped before building a snapshot. Commits are made as `github-actions[bot]` with the default `GITHUB_TOKEN` (`contents: write`).
 
 Vercel has no build step (`vercel.json`: empty `buildCommand`, `outputDirectory: "site"`) and serves the committed `site/` as static files. That's why `site/` is checked in.
 
@@ -157,7 +178,7 @@ Vercel has no build step (`vercel.json`: empty `buildCommand`, `outputDirectory:
 - **Yahoo placeholder bars.** Yahoo emits flat (O=H=L=C), zero-volume bars on NSE holidays (e.g. 2026-01-15) and on real sessions it failed to capture (e.g. 2025-03-18 for 49 of the 50 stocks). `source.drop_phantom_bars` removes them. Each costs at most one session in a 200-session average.
 - **ATR seed differs from StockCharts.** It follows TA-Lib's seed. The difference fades below 0.1% after about 95 bars; every symbol has about 740.
 - **Sticky table header on phones.** Below 760px the table scrolls sideways inside its own box, and the page (not the box) scrolls vertically, so there's no nested scrollbar. CSS can't make the header stick to the window while its box scrolls sideways, so on phones only the Symbol column is sticky. The header is sticky on desktop.
-- **Cron timing.** GitHub may start scheduled runs late under load. The fetch drops any bar dated "today" before 16:30 IST, so a late or manual run during market hours never caches a half-finished session.
+- **Cron timing.** GitHub starts scheduled runs late (7–8 hours in the first two weeks) and can drop them; the backup cron makes a missed week less likely but can't rule it out. The fetch drops any bar dated "today" before 16:30 IST, so a late or manual run during market hours never caches a half-finished session.
 - **yfinance is unofficial.** It can break or rate-limit without notice. Dependencies are pinned, and retries with backoff plus the 10% failure threshold make a bad run fail loudly instead of publishing a half-empty snapshot.
 - **Stock pages show current data only.** Past weekly pages link to the same `/s/<SYMBOL>/` pages, which always show the latest data. A symbol that has left the universe has no stock page, so its row in old weeks isn't linked.
 - **The 200 DMA starts late in the 3Y view.** The cache holds 3 years, and the first 200 sessions are the average's warm-up, so in the 3Y range the 200 DMA begins around late 2024.

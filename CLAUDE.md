@@ -6,7 +6,7 @@ Notes for AI sessions working in this repo. README.md covers the same ground for
 
 A weekly NSE market snapshot. The pipeline is **fetch → compute → render**, and each
 stage is a module with a CLI that reads only the previous stage's files. A GitHub Action
-(`.github/workflows/weekly.yml`, Saturday 07:00 IST) runs the pipeline and commits `data/`
+(`.github/workflows/weekly.yml`, Saturday 07:00 IST, backup 12:17 IST) runs the pipeline and commits `data/`
 and `site/`. Vercel serves `site/` as static files and has no build step.
 
 ## Commands
@@ -29,10 +29,11 @@ python3 -m http.server -d site 8000         # preview
 - `pipeline/indicators.py`: **all maths**, as pure Series functions.
 - `pipeline/compute.py`: builds snapshot JSON (schema v1); `_write_if_changed` ignores `generated_at`.
 - `pipeline/render.py`: **standard library only** (no pandas). en-IN formatters, the weekly page (`/` and `/w/<id>/`), the shared page shell, hashed assets, and `build()`.
+- `pipeline/summary.py`: latest snapshot as Markdown for the Action's job summary. Stdlib only.
 - `pipeline/stock_page.py`: stock pages (`/s/<SYMBOL>/`, URL-quoted): chart geometry (`chart_model`), SVG, key stats. Also stdlib only.
 - `pipeline/assets/site.css`, `pipeline/assets/app.js`: shared by every page, copied to `site/assets/<name>.<sha10>.<ext>`. `app.js` handles table sort, row click, the week menu, and chart redraw and crosshair. Its `/*<chart-core>*/ … /*</chart-core>*/` block must stay DOM-free; the parity test runs it in Node.
 - `data/symbols/<cache_name>.json`: **gitignored, never commit it.** Per-stock 3-year series regenerated from `data/cache/` by every `compute` run (`write_symbol_series`); `render` exits if it's missing or older than `latest.json`. Tests use the `built_data` fixture (`tests/conftest.py`), never the working copy's `data/symbols/`. Written (delta-encoded dates; indicator arrays as `{start, values}`).
-- `tests/`: `test_fetch.py` (FakeSource, no network), `test_indicators.py`, `test_compute.py`, `test_render.py`, `test_stock_page.py` (needs `node` for the JS parity test, otherwise skipped); plus `fixtures/talib_reliance.csv` and the script that generates it.
+- `tests/`: `test_fetch.py` (FakeSource, no network), `test_indicators.py`, `test_compute.py`, `test_movers.py` (synthetic closes), `test_render.py`, `test_stock_page.py` (needs `node` for the JS parity test, otherwise skipped); plus `fixtures/talib_reliance.csv` and the script that generates it.
 
 ## Invariants: keep these true
 
@@ -40,12 +41,14 @@ python3 -m http.server -d site 8000         # preview
 2. **Vendor code stays in `source.py`.** Swapping providers means reimplementing `fetch_history` / `fetch_history_batch` and `source_ticker`, and nothing else.
 3. **Indicators are pure and return NaN when their look-back isn't met**, never a partial window. Short-history symbols degrade field by field (`status: insufficient_history`) and are never dropped.
 4. **RSI and ATR are Wilder's** (SMA seed, then α = 1/n). Don't "simplify" to `ewm(span=n)` or a rolling mean: the StockCharts, TA-Lib and mutation tests in `test_indicators.py` will fail, and that's intended.
-5. **Deterministic outputs.** Fetch report, snapshots (except `generated_at`, which is ignored when comparing) and rendered HTML must be byte-identical when the data hasn't changed. The Action relies on this to skip empty commits.
+5. **Deterministic outputs.** Fetch report, snapshots (except `generated_at`, which is ignored when comparing) and rendered HTML must be byte-identical when the data hasn't changed. The Action relies on this to skip empty commits: the backup cron repeats the whole run, and it commits only if something outside `data/cache/` changed.
 6. **Fail loudly.** More than 10% failed symbols in fetch, or more than 10% without a weekly change in compute, exits 1, so nothing is committed.
 7. **`site/` is generated and committed.** Edit `pipeline/render.py`, never `site/` directly. Re-render, run the tests, then commit both. `tests/test_clean_build.py` fails if the committed `site/` differs from a rebuild of a clean checkout.
 8. **No client-side data fetch** on any page. Tables are rendered server-side in their default order (week % descending), and the JS only reorders existing rows and closes the picker.
 9. Week = Mon–Fri, labelled by its Friday (`W-FRI`). A holiday Friday means the week's final session is Thursday. Snapshot ids are ISO weeks (`2026-W48`).
 10. **Chart geometry has two implementations that must stay identical.** Functions marked `# [JS]` in `stock_page.py` have twins in `app.js`, with the same float operations and the same `floor(x*10+0.5)` rounding. Change both together; `test_js_chart_model_matches_python_exactly` fails on any drift.
+11. **Tests never assert a literal week, date, price or level against committed data** (`data/latest.json`, `data/cache/`): it changes every week. Derive the expected value from the same data, or use synthetic bars with fixed dates.
+12. **A backfill rewrites published history** (splits since then are applied to old weeks). To add a field to past snapshots, add just that field.
 
 ## Conventions
 

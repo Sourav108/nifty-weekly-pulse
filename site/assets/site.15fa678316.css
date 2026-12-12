@@ -95,6 +95,13 @@ h3{margin:0 0 4px;font-size:11.5px;font-weight:500;color:var(--muted);letter-spa
 .bar.down{right:2px;background:var(--loss-bar);border-radius:3px 0 0 3px}
 .sval{text-align:right;font-weight:550}
 
+.mcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 40px}
+.mcol .srows li:not(.none){grid-template-columns:auto minmax(0,1fr) auto}
+.msym{font-weight:600}
+.msym a{text-decoration:none}
+.msym a:hover{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px;text-decoration-thickness:1.5px}
+.mname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:12.5px}
+
 .tablewrap{border-top:1px solid var(--hair)}
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
 th,td{padding:0 12px;height:34px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--hair)}
@@ -205,7 +212,7 @@ tbody tr{cursor:pointer}
   .strip{grid-template-columns:1fr 1fr}
   .stat:nth-child(3){padding-left:0;border-left:0}
   .stat:nth-child(n+3){border-top:1px solid var(--hair)}
-  .scols{grid-template-columns:1fr}
+  .scols,.mcols{grid-template-columns:1fr}
   .scol.losers{margin-top:14px}
 }
 @media (max-width:760px){
