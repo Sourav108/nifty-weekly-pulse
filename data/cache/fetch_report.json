@@ -2,7 +2,7 @@
   "universe": "Nifty 50",
   "last_session": "2027-01-01",
   "counts": {
-    "stale": 50
+    "updated": 50
   },
   "benchmark": {
     "status": "updated",
@@ -12,304 +12,304 @@
   },
   "symbols": {
     "ADANIENT": {
-      "status": "stale",
-      "bars": 762,
-      "first": "2023-11-28",
-      "last": "2026-12-31"
-    },
-    "ADANIPORTS": {
-      "status": "stale",
-      "bars": 762,
-      "first": "2023-11-28",
-      "last": "2026-12-31"
-    },
-    "APOLLOHOSP": {
-      "status": "stale",
-      "bars": 762,
-      "first": "2023-11-28",
-      "last": "2026-12-31"
-    },
-    "ASIANPAINT": {
-      "status": "stale",
-      "bars": 762,
-      "first": "2023-11-28",
-      "last": "2026-12-31"
-    },
-    "AXISBANK": {
-      "status": "stale",
-      "bars": 762,
-      "first": "2023-11-28",
-      "last": "2026-12-31"
-    },
-    "BSE": {
-      "status": "stale",
-      "bars": 762,
-      "first": "2023-11-28",
-      "last": "2026-12-31"
-    },
-    "BAJAJ-AUTO": {
-      "status": "stale",
-      "bars": 761,
-      "first": "2023-11-28",
-      "last": "2026-12-31"
-    },
-    "BAJFINANCE": {
-      "status": "stale",
-      "bars": 762,
-      "first": "2023-11-28",
-      "last": "2026-12-31"
-    },
-    "BAJAJFINSV": {
-      "status": "stale",
-      "bars": 762,
-      "first": "2023-11-28",
-      "last": "2026-12-31"
-    },
-    "BEL": {
-      "status": "stale",
-      "bars": 762,
-      "first": "2023-11-28",
-      "last": "2026-12-31"
-    },
-    "BHARTIARTL": {
-      "status": "stale",
-      "bars": 762,
-      "first": "2023-11-28",
-      "last": "2026-12-31"
-    },
-    "CIPLA": {
-      "status": "stale",
-      "bars": 762,
-      "first": "2023-11-28",
-      "last": "2026-12-31"
-    },
-    "COALINDIA": {
-      "status": "stale",
-      "bars": 762,
-      "first": "2023-11-28",
-      "last": "2026-12-31"
-    },
-    "DRREDDY": {
-      "status": "stale",
-      "bars": 762,
-      "first": "2023-11-28",
-      "last": "2026-12-31"
-    },
-    "EICHERMOT": {
-      "status": "stale",
-      "bars": 762,
-      "first": "2023-11-28",
-      "last": "2026-12-31"
-    },
-    "ETERNAL": {
-      "status": "stale",
-      "bars": 759,
-      "first": "2023-11-28",
-      "last": "2026-12-31"
-    },
-    "GRASIM": {
-      "status": "stale",
-      "bars": 762,
-      "first": "2023-11-28",
-      "last": "2026-12-31"
-    },
-    "HCLTECH": {
-      "status": "stale",
-      "bars": 762,
-      "first": "2023-11-28",
-      "last": "2026-12-31"
-    },
-    "HDFCBANK": {
-      "status": "stale",
-      "bars": 762,
-      "first": "2023-11-28",
-      "last": "2026-12-31"
-    },
-    "HDFCLIFE": {
-      "status": "stale",
-      "bars": 762,
-      "first": "2023-11-28",
-      "last": "2026-12-31"
-    },
-    "HINDALCO": {
-      "status": "stale",
-      "bars": 762,
-      "first": "2023-11-28",
-      "last": "2026-12-31"
-    },
-    "HINDUNILVR": {
-      "status": "stale",
-      "bars": 762,
-      "first": "2023-11-28",
-      "last": "2026-12-31"
-    },
-    "ICICIBANK": {
-      "status": "stale",
-      "bars": 762,
-      "first": "2023-11-28",
-      "last": "2026-12-31"
-    },
-    "ITC": {
-      "status": "stale",
+      "status": "updated",
       "bars": 763,
       "first": "2023-11-28",
-      "last": "2026-12-31"
+      "last": "2027-01-01"
+    },
+    "ADANIPORTS": {
+      "status": "updated",
+      "bars": 763,
+      "first": "2023-11-28",
+      "last": "2027-01-01"
+    },
+    "APOLLOHOSP": {
+      "status": "updated",
+      "bars": 763,
+      "first": "2023-11-28",
+      "last": "2027-01-01"
+    },
+    "ASIANPAINT": {
+      "status": "updated",
+      "bars": 763,
+      "first": "2023-11-28",
+      "last": "2027-01-01"
+    },
+    "AXISBANK": {
+      "status": "updated",
+      "bars": 763,
+      "first": "2023-11-28",
+      "last": "2027-01-01"
+    },
+    "BSE": {
+      "status": "updated",
+      "bars": 763,
+      "first": "2023-11-28",
+      "last": "2027-01-01"
+    },
+    "BAJAJ-AUTO": {
+      "status": "updated",
+      "bars": 762,
+      "first": "2023-11-28",
+      "last": "2027-01-01"
+    },
+    "BAJFINANCE": {
+      "status": "updated",
+      "bars": 763,
+      "first": "2023-11-28",
+      "last": "2027-01-01"
+    },
+    "BAJAJFINSV": {
+      "status": "updated",
+      "bars": 763,
+      "first": "2023-11-28",
+      "last": "2027-01-01"
+    },
+    "BEL": {
+      "status": "updated",
+      "bars": 763,
+      "first": "2023-11-28",
+      "last": "2027-01-01"
+    },
+    "BHARTIARTL": {
+      "status": "updated",
+      "bars": 763,
+      "first": "2023-11-28",
+      "last": "2027-01-01"
+    },
+    "CIPLA": {
+      "status": "updated",
+      "bars": 763,
+      "first": "2023-11-28",
+      "last": "2027-01-01"
+    },
+    "COALINDIA": {
+      "status": "updated",
+      "bars": 763,
+      "first": "2023-11-28",
+      "last": "2027-01-01"
+    },
+    "DRREDDY": {
+      "status": "updated",
+      "bars": 763,
+      "first": "2023-11-28",
+      "last": "2027-01-01"
+    },
+    "EICHERMOT": {
+      "status": "updated",
+      "bars": 763,
+      "first": "2023-11-28",
+      "last": "2027-01-01"
+    },
+    "ETERNAL": {
+      "status": "updated",
+      "bars": 760,
+      "first": "2023-11-28",
+      "last": "2027-01-01"
+    },
+    "GRASIM": {
+      "status": "updated",
+      "bars": 763,
+      "first": "2023-11-28",
+      "last": "2027-01-01"
+    },
+    "HCLTECH": {
+      "status": "updated",
+      "bars": 763,
+      "first": "2023-11-28",
+      "last": "2027-01-01"
+    },
+    "HDFCBANK": {
+      "status": "updated",
+      "bars": 763,
+      "first": "2023-11-28",
+      "last": "2027-01-01"
+    },
+    "HDFCLIFE": {
+      "status": "updated",
+      "bars": 763,
+      "first": "2023-11-28",
+      "last": "2027-01-01"
+    },
+    "HINDALCO": {
+      "status": "updated",
+      "bars": 763,
+      "first": "2023-11-28",
+      "last": "2027-01-01"
+    },
+    "HINDUNILVR": {
+      "status": "updated",
+      "bars": 763,
+      "first": "2023-11-28",
+      "last": "2027-01-01"
+    },
+    "ICICIBANK": {
+      "status": "updated",
+      "bars": 763,
+      "first": "2023-11-28",
+      "last": "2027-01-01"
+    },
+    "ITC": {
+      "status": "updated",
+      "bars": 764,
+      "first": "2023-11-28",
+      "last": "2027-01-01"
     },
     "INFY": {
-      "status": "stale",
-      "bars": 762,
+      "status": "updated",
+      "bars": 763,
       "first": "2023-11-28",
-      "last": "2026-12-31"
+      "last": "2027-01-01"
     },
     "INDIGO": {
-      "status": "stale",
-      "bars": 762,
+      "status": "updated",
+      "bars": 763,
       "first": "2023-11-28",
-      "last": "2026-12-31"
+      "last": "2027-01-01"
     },
     "JSWSTEEL": {
-      "status": "stale",
-      "bars": 762,
+      "status": "updated",
+      "bars": 763,
       "first": "2023-11-28",
-      "last": "2026-12-31"
+      "last": "2027-01-01"
     },
     "JIOFIN": {
-      "status": "stale",
-      "bars": 761,
+      "status": "updated",
+      "bars": 762,
       "first": "2023-11-28",
-      "last": "2026-12-31"
+      "last": "2027-01-01"
     },
     "KOTAKBANK": {
-      "status": "stale",
-      "bars": 762,
+      "status": "updated",
+      "bars": 763,
       "first": "2023-11-28",
-      "last": "2026-12-31"
+      "last": "2027-01-01"
     },
     "LT": {
-      "status": "stale",
-      "bars": 762,
+      "status": "updated",
+      "bars": 763,
       "first": "2023-11-28",
-      "last": "2026-12-31"
+      "last": "2027-01-01"
     },
     "M&M": {
-      "status": "stale",
-      "bars": 761,
+      "status": "updated",
+      "bars": 762,
       "first": "2023-11-28",
-      "last": "2026-12-31"
+      "last": "2027-01-01"
     },
     "MARUTI": {
-      "status": "stale",
-      "bars": 762,
+      "status": "updated",
+      "bars": 763,
       "first": "2023-11-28",
-      "last": "2026-12-31"
+      "last": "2027-01-01"
     },
     "MAXHEALTH": {
-      "status": "stale",
-      "bars": 762,
+      "status": "updated",
+      "bars": 763,
       "first": "2023-11-28",
-      "last": "2026-12-31"
+      "last": "2027-01-01"
     },
     "NTPC": {
-      "status": "stale",
-      "bars": 762,
+      "status": "updated",
+      "bars": 763,
       "first": "2023-11-28",
-      "last": "2026-12-31"
+      "last": "2027-01-01"
     },
     "NESTLEIND": {
-      "status": "stale",
-      "bars": 762,
+      "status": "updated",
+      "bars": 763,
       "first": "2023-11-28",
-      "last": "2026-12-31"
+      "last": "2027-01-01"
     },
     "ONGC": {
-      "status": "stale",
-      "bars": 762,
+      "status": "updated",
+      "bars": 763,
       "first": "2023-11-28",
-      "last": "2026-12-31"
+      "last": "2027-01-01"
     },
     "POWERGRID": {
-      "status": "stale",
-      "bars": 762,
+      "status": "updated",
+      "bars": 763,
       "first": "2023-11-28",
-      "last": "2026-12-31"
+      "last": "2027-01-01"
     },
     "RELIANCE": {
-      "status": "stale",
-      "bars": 762,
+      "status": "updated",
+      "bars": 763,
       "first": "2023-11-28",
-      "last": "2026-12-31"
+      "last": "2027-01-01"
     },
     "SBILIFE": {
-      "status": "stale",
-      "bars": 762,
+      "status": "updated",
+      "bars": 763,
       "first": "2023-11-28",
-      "last": "2026-12-31"
+      "last": "2027-01-01"
     },
     "SHRIRAMFIN": {
-      "status": "stale",
-      "bars": 761,
+      "status": "updated",
+      "bars": 762,
       "first": "2023-11-28",
-      "last": "2026-12-31"
+      "last": "2027-01-01"
     },
     "SBIN": {
-      "status": "stale",
-      "bars": 762,
+      "status": "updated",
+      "bars": 763,
       "first": "2023-11-28",
-      "last": "2026-12-31"
+      "last": "2027-01-01"
     },
     "SUNPHARMA": {
-      "status": "stale",
-      "bars": 762,
+      "status": "updated",
+      "bars": 763,
       "first": "2023-11-28",
-      "last": "2026-12-31"
+      "last": "2027-01-01"
     },
     "TCS": {
-      "status": "stale",
-      "bars": 762,
+      "status": "updated",
+      "bars": 763,
       "first": "2023-11-28",
-      "last": "2026-12-31"
+      "last": "2027-01-01"
     },
     "TATACONSUM": {
-      "status": "stale",
-      "bars": 762,
+      "status": "updated",
+      "bars": 763,
       "first": "2023-11-28",
-      "last": "2026-12-31"
+      "last": "2027-01-01"
     },
     "TMPV": {
-      "status": "stale",
-      "bars": 762,
+      "status": "updated",
+      "bars": 763,
       "first": "2023-11-28",
-      "last": "2026-12-31"
+      "last": "2027-01-01"
     },
     "TATASTEEL": {
-      "status": "stale",
-      "bars": 762,
+      "status": "updated",
+      "bars": 763,
       "first": "2023-11-28",
-      "last": "2026-12-31"
+      "last": "2027-01-01"
     },
     "TECHM": {
-      "status": "stale",
-      "bars": 758,
+      "status": "updated",
+      "bars": 759,
       "first": "2023-12-04",
-      "last": "2026-12-31"
+      "last": "2027-01-01"
     },
     "TITAN": {
-      "status": "stale",
-      "bars": 762,
+      "status": "updated",
+      "bars": 763,
       "first": "2023-11-28",
-      "last": "2026-12-31"
+      "last": "2027-01-01"
     },
     "TRENT": {
-      "status": "stale",
-      "bars": 762,
+      "status": "updated",
+      "bars": 763,
       "first": "2023-11-28",
-      "last": "2026-12-31"
+      "last": "2027-01-01"
     },
     "ULTRACEMCO": {
-      "status": "stale",
-      "bars": 762,
+      "status": "updated",
+      "bars": 763,
       "first": "2023-11-28",
-      "last": "2026-12-31"
+      "last": "2027-01-01"
     }
   }
 }
